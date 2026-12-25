@@ -8,10 +8,10 @@ module.exports = defineConfig({
         changeOrigin: true,
         secure: false,
         logLevel: 'debug',
-        onProxyReq: (proxyReq, req, res) => {
+        onProxyReq: (proxyReq) => {
           console.log('Proxying request to:', proxyReq.getHeader('host') + proxyReq.path);
         },
-        onProxyRes: (proxyRes, req, res) => {
+        onProxyRes: (proxyRes) => {
           console.log('Proxy response status:', proxyRes.statusCode);
         }
       }

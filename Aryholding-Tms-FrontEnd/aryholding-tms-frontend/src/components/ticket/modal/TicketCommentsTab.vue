@@ -39,7 +39,7 @@
               <span class="comment-author-name">{{ comment.username || 'Kullanıcı' }}</span>
               <span class="comment-date">{{ formatDate(comment.createdAt) }}</span>
             </div>
-            <p class="comment-text">{{ comment.comment || comment.content }}</p>
+            <p class="comment-text">{{ comment.description }}</p>
           </div>
         </div>
       </div>

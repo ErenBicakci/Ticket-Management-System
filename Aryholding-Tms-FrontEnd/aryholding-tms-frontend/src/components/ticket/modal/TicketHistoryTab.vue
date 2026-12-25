@@ -130,6 +130,8 @@ export default {
         'UPDATED': 'Güncellendi',
         'ACCEPTED': 'Kabul Edildi',
         'ASSIGNED': 'Atandı',
+        'ASSIGNEE_CHANGED': 'Atandı',
+        'STATUS_CHANGED': 'Durum Değişti',
         'WAITING_APPROVAL': 'Onaya Gönderildi',
         'APPROVED': 'Onaylandı',
         'REJECTED': 'Reddedildi'
