@@ -1,5 +1,6 @@
 using System.Text;
 using System.Security.Claims;
+using Aryholding.Tms.GeneralService.Application.Behaviors;
 using Aryholding.Tms.GeneralService.Application.DTOs;
 using Aryholding.Tms.GeneralService.Domain.Entities;
 using Aryholding.Tms.GeneralService.Infrastructure.Data;
@@ -132,7 +133,11 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
         return services;
     }
 

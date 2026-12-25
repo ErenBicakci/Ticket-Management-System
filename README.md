@@ -35,7 +35,8 @@ flowchart LR
 | GeneralService | Departments, roles, categories, severities, dashboards | `/api/department`, `/api/category`, `/api/severity`, `/api/user` |
 | TicketManagement | Tickets, comments, history, statistics; owns the database migrations | `/api/ticket`, `/api/comment`, `/api/ticketHistory`, `/api/stats` |
 
-Each service separates controllers, MediatR commands and handlers, and EF Core repositories.
+Each service separates controllers, MediatR commands and handlers, and EF Core repositories. FluentValidation
+validators run in the MediatR pipeline, before the handler, and invalid input returns 400 with the field errors.
 
 ## Interesting parts
 
@@ -144,9 +145,9 @@ WHERE u."UserName" = '<username>' AND d."DepartmentCode" = 'IT' AND p."Level" = 
 dotnet test tests/Aryholding.Tms.Tests
 ```
 
-The tests cover the ticket workflow, role changes, login, caching and trace propagation. The handlers run against the
-real repositories on an in-memory SQLite database. CI builds the solution, runs the tests, and lints and
-builds the frontend.
+The tests cover the ticket workflow, access to statistics, role changes, login, request validation, caching
+and trace propagation. The handlers run against the real repositories on an in-memory SQLite database. CI
+builds the solution, runs the tests, and lints and builds the frontend.
 
 ## Limitations
 
@@ -155,8 +156,6 @@ builds the frontend.
 - Only ticket creation is published to Kafka, and the consumer only logs the event for now.
 - The event is published after the database commit without an outbox. If Kafka is down at that moment, the
   ticket is saved but the event is lost.
-- The validators for commands in GeneralService and TicketManagement are not connected to the pipeline yet.
-  Only AuthService runs them.
 - Access tokens last 60 minutes and there are no refresh tokens. Role changes apply after the next login.
 - There are no automated integration or frontend tests, and the setup is for local use: no TLS between services, and
   Elasticsearch security is turned off.

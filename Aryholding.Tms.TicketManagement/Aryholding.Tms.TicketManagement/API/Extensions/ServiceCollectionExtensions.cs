@@ -13,6 +13,7 @@ using Aryholding.Tms.TicketManagement.Infrastructure.Data;
 using Aryholding.Tms.TicketManagement.Domain.Entities;
 using Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Interfaces;
 using Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Implementations;
+using Aryholding.Tms.TicketManagement.Application.Behaviors;
 using Aryholding.Tms.TicketManagement.Application.Services.Interfaces;
 using Aryholding.Tms.TicketManagement.Application.DTOs;
 using Aryholding.Tms.TicketManagement.Application.Services.Implementationts;
@@ -135,7 +136,11 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
         return services;
     }
 

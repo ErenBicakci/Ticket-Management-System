@@ -47,7 +47,8 @@ class ErrorManager {
         const fieldErrors = error.responseData.errors[field]
         if (Array.isArray(fieldErrors)) {
           fieldErrors.forEach(err => {
-            const fieldName = customFieldNames[field] || this.fieldNames[field] || field
+            const camelCased = field.charAt(0).toLowerCase() + field.slice(1)
+            const fieldName = customFieldNames[field] || this.fieldNames[camelCased] || field
             errorMessages.push(`${fieldName}: ${err}`)
           })
         }
