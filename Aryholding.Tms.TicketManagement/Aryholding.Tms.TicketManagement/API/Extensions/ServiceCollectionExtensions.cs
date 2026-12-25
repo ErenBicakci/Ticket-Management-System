@@ -23,7 +23,8 @@ public static class ServiceCollectionExtensions
 {
     public static WebApplicationBuilder AddPersistence(this WebApplicationBuilder builder)
     {
-        builder.AddNpgsqlDbContext<TicketDbContext>("DevConnection", configureDbContextOptions: options =>
+        // The handlers open their own transactions, which the retrying execution strategy rejects.
+        builder.AddNpgsqlDbContext<TicketDbContext>("DevConnection", settings => settings.DisableRetry = true, options =>
         {
             options.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
         });
