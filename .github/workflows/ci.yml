@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          # The services target .NET 9, the Aspire AppHost targets .NET 10.
+          dotnet-version: |
+            9.0.x
+            10.0.x
+      - run: dotnet build Aryholding.Aspire/Aryholding.Aspire.sln -c Release
+      - run: dotnet test tests/Aryholding.Tms.Tests -c Release --no-build
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Aryholding-Tms-FrontEnd/aryholding-tms-frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Aryholding-Tms-FrontEnd/aryholding-tms-frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint -- --no-fix
+      - run: npm run build
