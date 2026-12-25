@@ -5,7 +5,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: ticketsystemdb
-      POSTGRES_PASSWORD: 102030eb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in infrastructure/.env}
       POSTGRES_DB: ticketsystemdb
     ports:
       - "5444:5432"
@@ -110,7 +110,7 @@ services:
     environment:
       - GF_SECURITY_ALLOW_EMBEDDING=true
       - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?set it in infrastructure/.env}
     ports:
       - "3000:3000"
     volumes:
