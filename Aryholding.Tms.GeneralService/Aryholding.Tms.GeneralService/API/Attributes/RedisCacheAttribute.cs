@@ -21,6 +21,13 @@ namespace Aryholding.Tms.GeneralService.API.Attributes
 
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
+            // A fixed key holds the unfiltered response, so requests with a query string must not share it.
+            if (!string.IsNullOrEmpty(_cacheKey) && context.HttpContext.Request.QueryString.HasValue)
+            {
+                await next();
+                return;
+            }
+
             var cache = context.HttpContext.RequestServices.GetRequiredService<IDistributedCache>();
             var key = GenerateCacheKey(context);
             var cachedResponse = await cache.GetStringAsync(key);
