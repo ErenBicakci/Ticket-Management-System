@@ -29,8 +29,9 @@ routes:
         field:
           index: "apisix-logs"
           type: "_doc"
-        filter:
-          - ["request_method", "!=", "GET"]
+        _meta:
+          filter:
+            - ["request_method", "~=", "GET"]
     upstream:
       type: roundrobin
       nodes:
@@ -63,8 +64,9 @@ routes:
         field:
           index: "apisix-logs"
           type: "_doc"
-        filter:
-          - ["request_method", "!=", "GET"]
+        _meta:
+          filter:
+            - ["request_method", "~=", "GET"]
     upstream:
       type: roundrobin
       nodes:
@@ -75,6 +77,7 @@ routes:
       - /api/ticket*
       - /api/comment*
       - /api/ticketHistory*
+      - /api/stats*
     plugins:
       cors: {}
       opentelemetry:
@@ -96,9 +99,11 @@ routes:
         field:
           index: "apisix-logs"
           type: "_doc"
-        filter:
-          - ["request_method", "!=", "GET"]
+        _meta:
+          filter:
+            - ["request_method", "~=", "GET"]
     upstream:
       type: roundrobin
       nodes:
         "${{TICKETSERVICE_HOST}}:${{TICKETSERVICE_PORT}}": 1
+#END
