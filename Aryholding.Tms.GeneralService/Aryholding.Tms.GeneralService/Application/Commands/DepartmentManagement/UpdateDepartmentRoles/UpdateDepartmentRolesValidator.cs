@@ -10,7 +10,7 @@ namespace Aryholding.Tms.GeneralService.Application.Commands.DepartmentManagemen
                 .NotEmpty().WithMessage("User username is required.");
 
             RuleFor(x => x.Dto.PriorityLevel)
-                .InclusiveBetween(1, 10).WithMessage("Priority level must be between 1 and 10.");
+                .InclusiveBetween(0, 10).WithMessage("Priority level must be between 1 and 10, or 0 to remove the role.");
         }
     }
 }
