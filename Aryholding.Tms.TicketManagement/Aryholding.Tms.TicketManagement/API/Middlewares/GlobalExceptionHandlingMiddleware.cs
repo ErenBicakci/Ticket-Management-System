@@ -77,6 +77,18 @@ namespace Aryholding.Tms.TicketManagement.API.Middlewares
                     response.ErrorCode = "UNAUTHORIZED";
                     break;
 
+                case UnauthorizedAccessException accessEx:
+                    response.StatusCode = (int)HttpStatusCode.Forbidden;
+                    response.Message = accessEx.Message;
+                    response.ErrorCode = "FORBIDDEN";
+                    break;
+
+                case KeyNotFoundException keyNotFoundEx:
+                    response.StatusCode = (int)HttpStatusCode.NotFound;
+                    response.Message = keyNotFoundEx.Message;
+                    response.ErrorCode = "NOT_FOUND";
+                    break;
+
                 case BusinessException businessEx:
                     response.StatusCode = (int)HttpStatusCode.BadRequest;
                     response.Message = businessEx.Message;
