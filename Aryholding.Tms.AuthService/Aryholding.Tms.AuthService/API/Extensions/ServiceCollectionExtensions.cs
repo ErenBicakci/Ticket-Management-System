@@ -1,3 +1,4 @@
+using Aryholding.Tms.AuthService.Application.Behaviors;
 using Aryholding.Tms.AuthService.Application.Commands.Auth.RegisterUser;
 using Aryholding.Tms.AuthService.Application.DTOs;
 using Aryholding.Tms.AuthService.Domain.Entities;
@@ -82,7 +83,11 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
         return services;
     }
 
