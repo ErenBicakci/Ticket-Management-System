@@ -39,6 +39,8 @@ public static class ServiceCollectionExtensions
     {
         services.Configure<JWT>(cfg.GetSection("JWT"));
 
+        var key = cfg.GetRequiredJwtKey();
+
         services.AddAuthentication(o =>
         {
             o.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -51,7 +53,6 @@ public static class ServiceCollectionExtensions
 
             var issuer = cfg["JWT:Issuer"];
             var audience = cfg["JWT:Audience"];
-            var key = cfg["JWT:Key"] ?? "default-secret-key-for-development";
 
             o.TokenValidationParameters = new()
             {
