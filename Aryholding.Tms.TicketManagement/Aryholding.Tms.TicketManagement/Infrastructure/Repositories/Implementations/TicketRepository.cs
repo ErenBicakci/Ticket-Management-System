@@ -18,7 +18,23 @@ namespace Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Implementa
             return _context.Database.BeginTransactionAsync();
         }
 
-        public async Task<IEnumerable<Ticket>> GetTicketsWithFiltersAsync(
+        public Task<IEnumerable<Ticket>> GetUserTicketsWithFiltersAsync(
+            string username,
+            string? severityCode,
+            string? statusCode,
+            string? categoryCode,
+            string? orderDirection,
+            int page,
+            int pageSize)
+        {
+            var query = _context.Tickets.Where(t => t.User != null && t.User.UserName == username);
+
+            return GetFilteredPageAsync(query, severityCode, statusCode, categoryCode, orderDirection, page, pageSize);
+        }
+
+        public Task<IEnumerable<Ticket>> GetTicketsWithFiltersAsync(
+            bool allDepartments,
+            List<int> departmentIds,
             string? severityCode,
             string? statusCode,
             string? categoryCode,
@@ -27,7 +43,27 @@ namespace Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Implementa
             int page,
             int pageSize)
         {
-            var query = _context.Tickets
+            IQueryable<Ticket> query = _context.Tickets;
+
+            if (!allDepartments)
+                query = query.Where(t => t.Category != null && departmentIds.Contains(t.Category.DepartmentId));
+
+            if (!string.IsNullOrWhiteSpace(username))
+                query = query.Where(t => t.User != null && t.User.UserName == username);
+
+            return GetFilteredPageAsync(query, severityCode, statusCode, categoryCode, orderDirection, page, pageSize);
+        }
+
+        private static async Task<IEnumerable<Ticket>> GetFilteredPageAsync(
+            IQueryable<Ticket> tickets,
+            string? severityCode,
+            string? statusCode,
+            string? categoryCode,
+            string? orderDirection,
+            int page,
+            int pageSize)
+        {
+            var query = tickets
                 .AsNoTracking()
                 .Include(t => t.User)
                 .Include(t => t.AssignedUser)
@@ -45,9 +81,6 @@ namespace Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Implementa
 
             if (!string.IsNullOrWhiteSpace(categoryCode))
                 query = query.Where(t => t.Category != null && t.Category.TicketCategoryCode == categoryCode);
-
-            if (!string.IsNullOrWhiteSpace(username))
-                query = query.Where(t => t.User != null && t.User.UserName == username);
 
             int safePage = page < 1 ? 1 : page;
             int safePageSize = pageSize < 1 ? 10 : pageSize;

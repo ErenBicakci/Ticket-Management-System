@@ -48,13 +48,17 @@ public sealed class TicketScenario : IDisposable
     public TicketSeverityRepository Severities => new(Context);
     public ITicketEventService Events => new TicketEventService(new TicketHistoryRepository(Context), Context);
 
-    public long AddTicket(string statusCode, string? assignedTo = null, string categoryCode = CategoryCode)
+    public long AddTicket(
+        string statusCode,
+        string? assignedTo = null,
+        string categoryCode = CategoryCode,
+        string createdBy = Requester)
     {
         var ticket = new Ticket
         {
             Title = "Broken laptop",
             Description = "The laptop does not turn on.",
-            UserId = Requester,
+            UserId = createdBy,
             AssignedUserId = assignedTo,
             CategoryId = Context.TicketCategories.Single(c => c.TicketCategoryCode == categoryCode).Id,
             TicketStatusId = Context.TicketStatuses.Single(s => s.TicketStatusCode == statusCode).Id
@@ -103,6 +107,16 @@ public sealed class TicketScenario : IDisposable
     public void AddRole(string username, string departmentCode, int level)
     {
         Context.UserDepartmentRoles.Add(Role(username, departmentCode, level));
+        Context.SaveChanges();
+        Context.ChangeTracker.Clear();
+    }
+
+    public void DeactivateRoles(string username)
+    {
+        foreach (var role in Context.UserDepartmentRoles.Where(r => r.UserId == username))
+        {
+            role.IsActive = false;
+        }
         Context.SaveChanges();
         Context.ChangeTracker.Clear();
     }
