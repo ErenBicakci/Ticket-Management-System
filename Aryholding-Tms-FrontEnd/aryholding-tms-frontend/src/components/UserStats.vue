@@ -235,6 +235,7 @@ export default {
         })
       } catch (error) {
         errorManager.logError('Fetch user ticket stats', error)
+        errorManager.showError('İstatistikler alınamadı', error)
         this.stats = []
       } finally {
         this.isLoading = false
