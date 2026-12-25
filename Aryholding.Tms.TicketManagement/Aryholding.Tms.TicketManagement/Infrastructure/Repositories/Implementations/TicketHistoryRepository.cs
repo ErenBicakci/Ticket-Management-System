@@ -18,6 +18,7 @@ namespace Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Implementa
                 .Where(th => th.TicketId == ticketId)
                 .Include(th => th.TicketEventType)
                 .Include(th => th.ChangedByUser)
+                .OrderBy(th => th.ChangedAt)
                 .ToListAsync();
         }
 
