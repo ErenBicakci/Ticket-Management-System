@@ -7,10 +7,12 @@ namespace Aryholding.Tms.GeneralService.Application.Commands.DepartmentManagemen
         public UpdateDepartmentRolesValidator()
         {
             RuleFor(x => x.Dto.UserUsername)
-                .NotEmpty().WithMessage("User username is required.");
+                .NotEmpty().WithMessage("User username is required.")
+                .OverridePropertyName("UserUsername");
 
             RuleFor(x => x.Dto.PriorityLevel)
-                .InclusiveBetween(1, 10).WithMessage("Priority level must be between 1 and 10.");
+                .InclusiveBetween(0, 10).WithMessage("Priority level must be between 1 and 10, or 0 to remove the role.")
+                .OverridePropertyName("PriorityLevel");
         }
     }
 }

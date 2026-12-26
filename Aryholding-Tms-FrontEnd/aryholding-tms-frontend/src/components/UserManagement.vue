@@ -170,21 +170,19 @@ export default {
       this.showRoleModal = true
     },
 
-    async handleRoleAssignmentConfirm({ user, priorityLevel, roleDescription }) {
+    async handleRoleAssignmentConfirm({ user, priorityLevel }) {
       this.isAssigningRole = true
       try {
         const token = localStorage.getItem('authToken')
-        const response = await fetch('/api/department/assign-role', {
+        const response = await fetch(`/api/department/${this.departmentCode}/users/role`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             ...(token ? { 'Authorization': `Bearer ${token}` } : {})
           },
           body: JSON.stringify({
-            username: user.username,
-            departmentCode: this.departmentCode,
-            priorityLevel: Number(priorityLevel),
-            roleDescription
+            userUsername: user.username,
+            priorityLevel: Number(priorityLevel)
           })
         })
 
@@ -211,12 +209,17 @@ export default {
       this.removingUser = user.username
       try {
         const token = localStorage.getItem('authToken')
-        const response = await fetch(`/api/department/${this.departmentCode}/users/${user.username}`, {
-          method: 'DELETE',
+        // Priority level 0 removes the user's role in the department.
+        const response = await fetch(`/api/department/${this.departmentCode}/users/role`, {
+          method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-          }
+          },
+          body: JSON.stringify({
+            userUsername: user.username,
+            priorityLevel: 0
+          })
         })
 
         if (!response.ok) throw new Error('Kullanıcı kaldırılamadı.')

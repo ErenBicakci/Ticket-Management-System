@@ -1,3 +1,4 @@
+using Aryholding.Tms.GeneralService.Application.Common.Exceptions;
 using Aryholding.Tms.GeneralService.Infrastructure.Repositories.Interfaces;
 using MediatR;
 
@@ -18,13 +19,14 @@ namespace Aryholding.Tms.GeneralService.Application.Commands.DepartmentManagemen
 
         public async Task<DashboardDto> Handle(GetDepartmentDashboardCommand request, CancellationToken cancellationToken)
         {
-            var department = await _departmentRepository.GetByCodeAsync(request.departmentCode);
+            var department = await _departmentRepository.GetByCodeAsync(request.departmentCode)
+                ?? throw new NotFoundException("Department", request.departmentCode);
             var user = await _userRepository.GetByUsernameAsync(request.username);
-            var userHasRole = await _userRepository.UserHasRoleInDepartmentAsync(user!.Id, 0, department!.DepartmentId);
+            var userHasRole = await _userRepository.UserHasRoleInDepartmentAsync(user!.Id, 0, department.DepartmentId);
 
-            if (department == null || !userHasRole)
+            if (!userHasRole)
             {
-                throw new Exception("Department not found or user does not have access to this department.");
+                throw new UnauthorizedAccessException("User does not have access to this department.");
             }
 
             var departmentDashboard = await _departmentRepository.GetDepartmentDashboardAsync(department.DepartmentId);

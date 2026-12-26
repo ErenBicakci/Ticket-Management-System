@@ -11,7 +11,20 @@ namespace Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Interfaces
 
         Task<Ticket?> GetTicketByIdAsync(long id);
 
+        Task<IEnumerable<Ticket>> GetUserTicketsWithFiltersAsync(
+            string username,
+            string? severityCode,
+            string? statusCode,
+            string? categoryCode,
+            string? orderDirection,
+            int page,
+            int pageSize);
+
+        /// <param name="allDepartments">Must be set explicitly to skip the department restriction.</param>
+        /// <param name="departmentIds">The departments to include. An empty list returns no tickets.</param>
         Task<IEnumerable<Ticket>> GetTicketsWithFiltersAsync(
+            bool allDepartments,
+            List<int> departmentIds,
             string? severityCode,
             string? statusCode,
             string? categoryCode,

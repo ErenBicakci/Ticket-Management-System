@@ -13,6 +13,7 @@ using Aryholding.Tms.TicketManagement.Infrastructure.Data;
 using Aryholding.Tms.TicketManagement.Domain.Entities;
 using Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Interfaces;
 using Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Implementations;
+using Aryholding.Tms.TicketManagement.Application.Behaviors;
 using Aryholding.Tms.TicketManagement.Application.Services.Interfaces;
 using Aryholding.Tms.TicketManagement.Application.DTOs;
 using Aryholding.Tms.TicketManagement.Application.Services.Implementationts;
@@ -23,7 +24,8 @@ public static class ServiceCollectionExtensions
 {
     public static WebApplicationBuilder AddPersistence(this WebApplicationBuilder builder)
     {
-        builder.AddNpgsqlDbContext<TicketDbContext>("DevConnection", configureDbContextOptions: options =>
+        // The handlers open their own transactions, which the retrying execution strategy rejects.
+        builder.AddNpgsqlDbContext<TicketDbContext>("DevConnection", settings => settings.DisableRetry = true, options =>
         {
             options.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
         });
@@ -55,6 +57,8 @@ public static class ServiceCollectionExtensions
     {
         services.Configure<JWT>(cfg.GetSection("JWT"));
 
+        var key = cfg.GetRequiredJwtKey();
+
         services.AddAuthentication(o =>
         {
             o.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -67,7 +71,6 @@ public static class ServiceCollectionExtensions
 
             var issuer = cfg["JWT:Issuer"];
             var audience = cfg["JWT:Audience"];
-            var key = cfg["JWT:Key"] ?? "default-secret-key-for-development";
 
             o.TokenValidationParameters = new()
             {
@@ -133,7 +136,11 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
         return services;
     }
 

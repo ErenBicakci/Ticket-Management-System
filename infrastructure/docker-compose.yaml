@@ -5,7 +5,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: ticketsystemdb
-      POSTGRES_PASSWORD: 102030eb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in infrastructure/.env}
       POSTGRES_DB: ticketsystemdb
     ports:
       - "5444:5432"
@@ -71,16 +71,37 @@ services:
     networks:
       - tms-net
 
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    container_name: apisix-otel-collector
+    restart: always
+    volumes:
+      - ./otel/otel-collector-config.compose.yaml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    networks:
+      - tms-net
+
   apisix:
     image: apache/apisix:3.18.0-debian
     container_name: apisix-gateway
     restart: always
+    # The .NET services run on the host; the defaults match their launch profiles.
+    environment:
+      AUTHSERVICE_HOST: ${AUTHSERVICE_HOST:-host.docker.internal}
+      AUTHSERVICE_PORT: ${AUTHSERVICE_PORT:-5094}
+      GENERALSERVICE_HOST: ${GENERALSERVICE_HOST:-host.docker.internal}
+      GENERALSERVICE_PORT: ${GENERALSERVICE_PORT:-5203}
+      TICKETSERVICE_HOST: ${TICKETSERVICE_HOST:-host.docker.internal}
+      TICKETSERVICE_PORT: ${TICKETSERVICE_PORT:-5247}
     volumes:
       - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
       - ./apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
     depends_on:
       - redis
       - elasticsearch
+      - otel-collector
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -110,7 +131,7 @@ services:
     environment:
       - GF_SECURITY_ALLOW_EMBEDDING=true
       - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?set it in infrastructure/.env}
     ports:
       - "3000:3000"
     volumes:

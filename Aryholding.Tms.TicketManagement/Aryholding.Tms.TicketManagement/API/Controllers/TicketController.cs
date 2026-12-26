@@ -4,6 +4,7 @@ using Aryholding.Tms.TicketManagement.Application.Commands.TicketManagement.Assi
 using Aryholding.Tms.TicketManagement.Application.Commands.TicketManagement.CreateTicket;
 using Aryholding.Tms.TicketManagement.Application.Commands.TicketManagement.GetAssignedTickets;
 using Aryholding.Tms.TicketManagement.Application.Commands.TicketManagement.GetDepartmentTickets;
+using Aryholding.Tms.TicketManagement.Application.Commands.TicketManagement.GetMyTickets;
 using Aryholding.Tms.TicketManagement.Application.Commands.TicketManagement.GetTickets;
 using Aryholding.Tms.TicketManagement.Application.Commands.TicketManagement.RejectTicket;
 using Aryholding.Tms.TicketManagement.Application.Commands.TicketManagement.SubmitTicketForApproval;
@@ -52,8 +53,9 @@ namespace Aryholding.Tms.TicketManagement.API.Controllers
             [FromQuery] string? orderDirection = "desc"
         )
         {
+            var caller = JwtUtility.GetUsernameFromJwt(User);
             var query = new GetTicketsCommand(
-                severityCode, statusCode, categoryCode, username, page, orderDirection
+                caller, severityCode, statusCode, categoryCode, username, page, orderDirection
             );
 
             var tickets = await _mediator.Send(query);
@@ -74,8 +76,8 @@ namespace Aryholding.Tms.TicketManagement.API.Controllers
         {
 
             var username = JwtUtility.GetUsernameFromJwt(User);
-            var query = new GetTicketsCommand(
-                severityCode, statusCode, categoryCode, username, page, orderDirection
+            var query = new GetMyTicketsCommand(
+                username, severityCode, statusCode, categoryCode, page, orderDirection
             );
 
             var tickets = await _mediator.Send(query);

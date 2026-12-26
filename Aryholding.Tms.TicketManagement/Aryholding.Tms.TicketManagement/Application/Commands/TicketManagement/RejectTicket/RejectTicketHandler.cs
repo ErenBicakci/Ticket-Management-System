@@ -28,6 +28,11 @@ namespace Aryholding.Tms.TicketManagement.Application.Commands.TicketManagement.
 
             var ticket = await _ticketRepository.GetByIdAsync(request.ticketId);
 
+            if (userId == null || ticket == null)
+            {
+                throw new NotFoundException("User or ticket not found.");
+            }
+
             var userHasRole = await _userRepository.UserHasRoleInDepartmentAsync(userId, 7, ticket.Category.DepartmentId);
 
             if (!userHasRole)

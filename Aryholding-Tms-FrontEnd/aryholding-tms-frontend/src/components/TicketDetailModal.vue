@@ -255,13 +255,14 @@ export default {
       try {
         const token = localStorage.getItem('authToken')
         const ticketId = this.activeTicket.ticketId || this.activeTicket.id
-        const response = await fetch(`/api/ticket/${ticketId}`, {
+        const response = await fetch('/api/ticket', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({
+            ticketId,
             title: this.editedTicket.title.trim(),
             description: this.editedTicket.description.trim()
           })
@@ -287,8 +288,8 @@ export default {
       try {
         const token = localStorage.getItem('authToken')
         const ticketId = this.activeTicket.ticketId || this.activeTicket.id
-        const response = await fetch(`/api/ticket/${ticketId}/accept`, {
-          method: 'POST',
+        const response = await fetch(`/api/ticket/${ticketId}/assign/${encodeURIComponent(this.authStore.userName)}`, {
+          method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
@@ -351,15 +352,12 @@ export default {
       try {
         const token = localStorage.getItem('authToken')
         const ticketId = this.activeTicket.ticketId || this.activeTicket.id
-        const response = await fetch(`/api/ticket/${ticketId}/assign`, {
-          method: 'POST',
+        const response = await fetch(`/api/ticket/${ticketId}/assign/${encodeURIComponent(user.username)}`, {
+          method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            assignedUsername: user.username
-          })
+          }
         })
 
         if (!response.ok) throw new Error('Atama işlemi başarısız.')
@@ -381,8 +379,8 @@ export default {
       try {
         const token = localStorage.getItem('authToken')
         const ticketId = this.activeTicket.ticketId || this.activeTicket.id
-        const response = await fetch(`/api/ticket/${ticketId}/send-for-approval`, {
-          method: 'POST',
+        const response = await fetch(`/api/ticket/${ticketId}/submit-for-approval`, {
+          method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
@@ -408,7 +406,7 @@ export default {
         const token = localStorage.getItem('authToken')
         const ticketId = this.activeTicket.ticketId || this.activeTicket.id
         const response = await fetch(`/api/ticket/${ticketId}/approve`, {
-          method: 'POST',
+          method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
@@ -434,7 +432,7 @@ export default {
         const token = localStorage.getItem('authToken')
         const ticketId = this.activeTicket.ticketId || this.activeTicket.id
         const response = await fetch(`/api/ticket/${ticketId}/reject`, {
-          method: 'POST',
+          method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
@@ -463,7 +461,7 @@ export default {
 
       try {
         const token = localStorage.getItem('authToken')
-        const response = await fetch(`/api/ticket/${ticketId}/comments`, {
+        const response = await fetch(`/api/comment/${ticketId}`, {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
@@ -490,13 +488,14 @@ export default {
 
       try {
         const token = localStorage.getItem('authToken')
-        const response = await fetch(`/api/ticket/${ticketId}/comments`, {
+        const response = await fetch('/api/comment', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({
+            ticketId,
             comment: commentText
           })
         })
@@ -522,7 +521,7 @@ export default {
 
       try {
         const token = localStorage.getItem('authToken')
-        const response = await fetch(`/api/ticket/${ticketId}/history`, {
+        const response = await fetch(`/api/ticketHistory/${ticketId}`, {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`

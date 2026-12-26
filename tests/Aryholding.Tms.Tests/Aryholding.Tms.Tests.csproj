@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.19" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="NSubstitute" Version="5.3.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Aryholding.Tms.AuthService\Aryholding.Tms.AuthService\Aryholding.Tms.AuthService.csproj" />
+    <ProjectReference Include="..\..\Aryholding.Tms.GeneralService\Aryholding.Tms.GeneralService\Aryholding.Tms.GeneralService.csproj" />
+    <ProjectReference Include="..\..\Aryholding.Tms.TicketManagement\Aryholding.Tms.TicketManagement\Aryholding.Tms.TicketManagement.csproj" />
+  </ItemGroup>
+
+</Project>

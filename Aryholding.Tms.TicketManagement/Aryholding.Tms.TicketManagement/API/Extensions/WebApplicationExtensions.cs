@@ -25,7 +25,7 @@ public static class WebApplicationExtensions
             });
         }
 
-        app.UseCors("AllowAll");
+        app.UseCors("CorsPolicy");
         
         app.UseAuthentication();
         app.UseAuthorization();

@@ -18,6 +18,7 @@ namespace Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Implementa
                 .Where(th => th.TicketId == ticketId)
                 .Include(th => th.TicketEventType)
                 .Include(th => th.ChangedByUser)
+                .OrderBy(th => th.ChangedAt)
                 .ToListAsync();
         }
 
@@ -31,7 +32,7 @@ namespace Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Implementa
         public async Task<List<UserTicketStatsDto>> GetUserTicketStatsAsync(
             DateTime? fromUtc,
             DateTime? toUtc,
-            string? departmentCode,
+            List<int>? departmentIds,
             CancellationToken cancellationToken = default)
         {
             var query = _context.Tickets
@@ -48,9 +49,9 @@ namespace Aryholding.Tms.TicketManagement.Infrastructure.Repositories.Implementa
                 query = query.Where(t => t.CreatedAt <= toUtc.Value);
             }
 
-            if (!string.IsNullOrEmpty(departmentCode))
+            if (departmentIds != null)
             {
-                query = query.Where(t => t.Category.Department.DepartmentCode == departmentCode);
+                query = query.Where(t => departmentIds.Contains(t.Category!.DepartmentId));
             }
 
             var ticketData = await query

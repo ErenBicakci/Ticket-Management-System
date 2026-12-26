@@ -112,7 +112,7 @@ export default {
 
       try {
         const token = localStorage.getItem('authToken')
-        const response = await fetch(`/api/user/search?username=${encodeURIComponent(this.usernameQuery.trim())}`, {
+        const response = await fetch(`/api/user/${encodeURIComponent(this.usernameQuery.trim())}`, {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`

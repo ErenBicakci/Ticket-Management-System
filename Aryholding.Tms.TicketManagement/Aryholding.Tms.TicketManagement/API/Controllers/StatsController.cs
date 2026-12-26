@@ -1,5 +1,6 @@
 using Aryholding.Tms.GeneralService.Attributes;
 using Aryholding.Tms.TicketManagement.Application.Commands.StatsManagement.GetUserTicketStats;
+using Aryholding.Tms.TicketManagement.Application.Utilities;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,7 +27,8 @@ namespace Aryholding.Tms.TicketManagement.API.Controllers
             var fromUtc = from.HasValue ? DateTime.SpecifyKind(from.Value, DateTimeKind.Utc) : (DateTime?)null;
             var toUtc = to.HasValue ? DateTime.SpecifyKind(to.Value, DateTimeKind.Utc) : (DateTime?)null;
 
-            var command = new GetUserTicketStatsCommand(fromUtc, toUtc, departmentCode);
+            var username = JwtUtility.GetUsernameFromJwt(User);
+            var command = new GetUserTicketStatsCommand(fromUtc, toUtc, departmentCode, username);
             var result = await _mediator.Send(command);
 
             return Ok(result);

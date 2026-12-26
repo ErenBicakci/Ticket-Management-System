@@ -1,3 +1,4 @@
+using Aryholding.Tms.AuthService.Application.Behaviors;
 using Aryholding.Tms.AuthService.Application.Commands.Auth.RegisterUser;
 using Aryholding.Tms.AuthService.Application.DTOs;
 using Aryholding.Tms.AuthService.Domain.Entities;
@@ -39,6 +40,8 @@ public static class ServiceCollectionExtensions
     {
         services.Configure<JWT>(cfg.GetSection("JWT"));
 
+        var key = cfg.GetRequiredJwtKey();
+
         services.AddAuthentication(o =>
         {
             o.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -51,7 +54,6 @@ public static class ServiceCollectionExtensions
 
             var issuer = cfg["JWT:Issuer"];
             var audience = cfg["JWT:Audience"];
-            var key = cfg["JWT:Key"] ?? "default-secret-key-for-development";
 
             o.TokenValidationParameters = new()
             {
@@ -81,7 +83,11 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
         return services;
     }
 
